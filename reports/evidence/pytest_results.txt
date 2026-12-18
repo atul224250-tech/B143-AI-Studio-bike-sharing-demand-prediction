@@ -1,0 +1,126 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.12.0, pytest-8.4.2, pluggy-1.7.0 -- C:\Users\user\Downloads\SST10658\bike-sharing-demand-prediction\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\user\Downloads\SST10658\bike-sharing-demand-prediction
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, platformdirs-4.16.0, cov-6.3.0
+collecting ... collected 85 items
+
+tests/test_api.py::test_root_and_healthy_endpoints PASSED                [  1%]
+tests/test_api.py::test_unloaded_model_returns_503 PASSED                [  2%]
+tests/test_api.py::test_predict_normalized_and_metric_unit_modes PASSED  [  3%]
+tests/test_api.py::test_predict_rejects_extra_leakage_fields_with_422[casual] PASSED [  4%]
+tests/test_api.py::test_predict_rejects_extra_leakage_fields_with_422[registered] PASSED [  5%]
+tests/test_api.py::test_predict_rejects_extra_leakage_fields_with_422[cnt] PASSED [  7%]
+tests/test_api.py::test_predict_rejects_out_of_range_values_with_422[overrides0] PASSED [  8%]
+tests/test_api.py::test_predict_rejects_out_of_range_values_with_422[overrides1] PASSED [  9%]
+tests/test_api.py::test_predict_rejects_out_of_range_values_with_422[overrides2] PASSED [ 10%]
+tests/test_api.py::test_predict_rejects_out_of_range_values_with_422[overrides3] PASSED [ 11%]
+tests/test_api.py::test_predict_rejects_out_of_range_values_with_422[overrides4] PASSED [ 12%]
+tests/test_api.py::test_predict_rejects_out_of_range_values_with_422[overrides5] PASSED [ 14%]
+tests/test_api.py::test_predict_rejects_out_of_range_values_with_422[overrides6] PASSED [ 15%]
+tests/test_api.py::test_predict_rejects_out_of_range_values_with_422[overrides7] PASSED [ 16%]
+tests/test_api.py::test_predict_rejects_missing_fields_with_422 PASSED   [ 17%]
+tests/test_api.py::test_predict_batch_and_metrics_endpoint PASSED        [ 18%]
+tests/test_data.py::test_load_raw_data_uci_hour_csv PASSED               [ 20%]
+tests/test_data.py::test_load_raw_data_missing_file PASSED               [ 21%]
+tests/test_data.py::test_validate_dataset_happy_path PASSED              [ 22%]
+tests/test_data.py::test_validate_dataset_rejects_empty_df PASSED        [ 23%]
+tests/test_data.py::test_validate_dataset_rejects_missing_column PASSED  [ 24%]
+tests/test_data.py::test_validate_dataset_rejects_missing_values PASSED  [ 25%]
+tests/test_data.py::test_validate_dataset_rejects_out_of_range_values[hr-24] PASSED [ 27%]
+tests/test_data.py::test_validate_dataset_rejects_out_of_range_values[hr--1] PASSED [ 28%]
+tests/test_data.py::test_validate_dataset_rejects_out_of_range_values[season-5] PASSED [ 29%]
+tests/test_data.py::test_validate_dataset_rejects_out_of_range_values[mnth-13] PASSED [ 30%]
+tests/test_data.py::test_validate_dataset_rejects_out_of_range_values[weathersit-0] PASSED [ 31%]
+tests/test_data.py::test_validate_dataset_rejects_out_of_range_values[temp-1.2] PASSED [ 32%]
+tests/test_data.py::test_validate_dataset_rejects_out_of_range_values[hum--0.05] PASSED [ 34%]
+tests/test_data.py::test_validate_dataset_rejects_out_of_range_values[windspeed-1.01] PASSED [ 35%]
+tests/test_data.py::test_validate_dataset_rejects_count_integrity_mismatch PASSED [ 36%]
+tests/test_data.py::test_validate_dataset_rejects_duplicate_dteday_hr PASSED [ 37%]
+tests/test_data.py::test_chronological_split_uci_proportions_and_strict_ordering PASSED [ 38%]
+tests/test_data.py::test_chronological_split_rejects_unsorted_and_invalid_ratios PASSED [ 40%]
+tests/test_data.py::test_split_features_target_prevents_leakage PASSED   [ 41%]
+tests/test_data.py::test_save_processed_splits_writes_expected_files PASSED [ 42%]
+tests/test_features.py::test_unit_conversions_valid[celsius_to_norm_temp-0.0-0.0] PASSED [ 43%]
+tests/test_features.py::test_unit_conversions_valid[celsius_to_norm_temp-41.0-1.0] PASSED [ 44%]
+tests/test_features.py::test_unit_conversions_valid[celsius_to_norm_temp-20.5-0.5] PASSED [ 45%]
+tests/test_features.py::test_unit_conversions_valid[celsius_to_norm_atemp-0.0-0.0] PASSED [ 47%]
+tests/test_features.py::test_unit_conversions_valid[celsius_to_norm_atemp-50.0-1.0] PASSED [ 48%]
+tests/test_features.py::test_unit_conversions_valid[celsius_to_norm_atemp-25.0-0.5] PASSED [ 49%]
+tests/test_features.py::test_unit_conversions_valid[pct_to_norm_hum-0.0-0.0] PASSED [ 50%]
+tests/test_features.py::test_unit_conversions_valid[pct_to_norm_hum-100.0-1.0] PASSED [ 51%]
+tests/test_features.py::test_unit_conversions_valid[pct_to_norm_hum-65.0-0.65] PASSED [ 52%]
+tests/test_features.py::test_unit_conversions_valid[kmh_to_norm_windspeed-0.0-0.0] PASSED [ 54%]
+tests/test_features.py::test_unit_conversions_valid[kmh_to_norm_windspeed-67.0-1.0] PASSED [ 55%]
+tests/test_features.py::test_unit_conversions_valid[kmh_to_norm_windspeed-33.5-0.5] PASSED [ 56%]
+tests/test_features.py::test_unit_conversions_reject_out_of_range_or_non_finite[celsius_to_norm_temp--0.1] PASSED [ 57%]
+tests/test_features.py::test_unit_conversions_reject_out_of_range_or_non_finite[celsius_to_norm_temp-41.01] PASSED [ 58%]
+tests/test_features.py::test_unit_conversions_reject_out_of_range_or_non_finite[celsius_to_norm_temp-nan] PASSED [ 60%]
+tests/test_features.py::test_unit_conversions_reject_out_of_range_or_non_finite[celsius_to_norm_temp-inf] PASSED [ 61%]
+tests/test_features.py::test_unit_conversions_reject_out_of_range_or_non_finite[celsius_to_norm_atemp--1.0] PASSED [ 62%]
+tests/test_features.py::test_unit_conversions_reject_out_of_range_or_non_finite[celsius_to_norm_atemp-50.5] PASSED [ 63%]
+tests/test_features.py::test_unit_conversions_reject_out_of_range_or_non_finite[pct_to_norm_hum--5.0] PASSED [ 64%]
+tests/test_features.py::test_unit_conversions_reject_out_of_range_or_non_finite[pct_to_norm_hum-100.1] PASSED [ 65%]
+tests/test_features.py::test_unit_conversions_reject_out_of_range_or_non_finite[kmh_to_norm_windspeed--0.5] PASSED [ 67%]
+tests/test_features.py::test_unit_conversions_reject_out_of_range_or_non_finite[kmh_to_norm_windspeed-67.5] PASSED [ 68%]
+tests/test_features.py::test_unit_conversions_reject_out_of_range_or_non_finite[kmh_to_norm_windspeed--inf] PASSED [ 69%]
+tests/test_features.py::test_convert_human_inputs_to_model_features PASSED [ 70%]
+tests/test_features.py::test_bike_feature_engineer_cyclical_interactions_and_names PASSED [ 71%]
+tests/test_features.py::test_bike_feature_engineer_training_vs_inference_consistency PASSED [ 72%]
+tests/test_features.py::test_bike_feature_engineer_negative_cases PASSED [ 74%]
+tests/test_integration.py::test_end_to_end_training_serving_and_monitoring PASSED [ 75%]
+tests/test_model.py::test_compute_regression_metrics_with_clipping_and_zero_target PASSED [ 76%]
+tests/test_model.py::test_compute_regression_metrics_negative_cases PASSED [ 77%]
+tests/test_model.py::test_compute_error_analysis_positive_and_negative PASSED [ 78%]
+tests/test_model.py::test_model_registry_semver_and_registration PASSED  [ 80%]
+tests/test_model.py::test_promote_candidate_if_better_gates PASSED       [ 81%]
+tests/test_model.py::test_rollback_to_version_restores_artefact_and_metadata PASSED [ 82%]
+tests/test_monitoring.py::test_compute_psi_identical_and_drifted_distributions PASSED [ 83%]
+tests/test_monitoring.py::test_compute_psi_negative_cases PASSED         [ 84%]
+tests/test_monitoring.py::test_evaluate_drift_statuses PASSED            [ 85%]
+tests/test_monitoring.py::test_prediction_monitor_thread_safety_latency_and_pii_sanitization PASSED [ 87%]
+tests/test_monitoring.py::test_evaluate_ground_truth_performance PASSED  [ 88%]
+tests/test_prediction.py::test_model_predictor_load_and_single_batch_inference PASSED [ 89%]
+tests/test_prediction.py::test_model_predictor_nested_feature_schema_support PASSED [ 90%]
+tests/test_prediction.py::test_model_predictor_missing_artefact_raises_file_not_found PASSED [ 91%]
+tests/test_prediction.py::test_model_predictor_schema_mismatch_and_missing_input_features PASSED [ 92%]
+tests/test_prediction.py::test_model_predictor_clips_negative_estimator_outputs PASSED [ 94%]
+tests/test_preprocessing.py::test_build_preprocessor_fixed_schema_and_dimensions PASSED [ 95%]
+tests/test_preprocessing.py::test_build_preprocessor_with_include_year PASSED [ 96%]
+tests/test_preprocessing.py::test_full_preprocessing_pipeline_fits_on_train_only PASSED [ 97%]
+tests/test_preprocessing.py::test_compute_reference_statistics_positive_and_constant_column PASSED [ 98%]
+tests/test_preprocessing.py::test_compute_reference_statistics_negative_cases PASSED [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\user\Downloads\SST10658\bike-sharing-demand-prediction\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_api.py: 13 warnings
+tests/test_integration.py: 1 warning
+  C:\Users\user\Downloads\SST10658\bike-sharing-demand-prediction\.venv\Lib\site-packages\starlette\_exception_handler.py:59: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    response = await handler(conn, exc)  # type: ignore[arg-type]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.12.0-final-0 _______________
+
+Name                    Stmts   Miss  Cover   Missing
+-----------------------------------------------------
+app\__init__.py             0      0   100%
+app\main.py               185     21    89%   59-61, 118-119, 126-130, 154, 191, 279-290, 335-350
+app\schemas.py             88      1    99%   62
+src\__init__.py             1      0   100%
+src\data_loader.py        142     22    85%   92-101, 108, 121, 123-124, 145, 151, 162, 167, 227, 239, 250, 259, 261, 287
+src\evaluate.py           285    228    20%   58-59, 76-78, 156-386, 397-532
+src\features.py            97      1    99%   114
+src\model_registry.py     114      8    93%   19, 40, 44, 67, 106, 203-205
+src\monitoring.py         275     34    88%   72, 121, 129, 147, 153-155, 163, 174-186, 215, 219, 223, 245, 253, 262, 290, 328, 332, 337, 340, 351-356, 424-425
+src\predict.py             59      1    98%   56
+src\preprocessing.py       50      2    96%   96, 122
+src\train.py              191    191     0%   3-523
+-----------------------------------------------------
+TOTAL                    1487    509    66%
+====================== 85 passed, 15 warnings in 17.99s =======================

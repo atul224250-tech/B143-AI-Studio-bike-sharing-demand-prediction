@@ -1,0 +1,278 @@
+{
+  "health": {
+    "status": 200,
+    "body": {
+      "status": "healthy",
+      "model_loaded": true,
+      "model_version": "v1.0.0",
+      "model_type": "hist_gradient_boosting",
+      "detail": null
+    }
+  },
+  "model_info": {
+    "status": 200,
+    "body": {
+      "model_type": "hist_gradient_boosting",
+      "model_version": "v1.0.0",
+      "training_timestamp_utc": "2026-12-18T12:11:08.150170+00:00",
+      "dataset_sha256": "e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f",
+      "feature_columns": [
+        "season",
+        "mnth",
+        "hr",
+        "holiday",
+        "weekday",
+        "workingday",
+        "weathersit",
+        "temp",
+        "atemp",
+        "hum",
+        "windspeed"
+      ],
+      "evaluation_metrics": {
+        "train": {
+          "mae": 21.31842237455654,
+          "rmse": 33.14340405428659,
+          "r2": 0.9528113265157512,
+          "wape": 0.13329540566114306
+        },
+        "validation": {
+          "mae": 93.18459643102119,
+          "rmse": 125.52734621221086,
+          "r2": 0.6838001057110523,
+          "wape": 0.3316721321383965
+        },
+        "test": {
+          "mae": 89.2900579532724,
+          "rmse": 126.6986715611527,
+          "r2": 0.6531383055568935,
+          "wape": 0.37869718197836205
+        }
+      },
+      "limitations_summary": "Trained on historical 2011-2012 UCI Capital Bikeshare hourly data without the year feature; assumes stationary weather-demand relationships and requires delayed actuals for live error monitoring."
+    }
+  },
+  "predict_metric_mode": {
+    "status": 200,
+    "body": {
+      "predicted_rentals": 580,
+      "raw_prediction": 579.78,
+      "unit": "rentals_per_hour",
+      "model_version": "v1.0.0",
+      "prediction_id": "33d0999e-8b17-4412-9fe1-0ae53ba52866",
+      "normalized_inputs": {
+        "season": 2,
+        "mnth": 6,
+        "hr": 17,
+        "holiday": 0,
+        "weekday": 2,
+        "workingday": 1,
+        "weathersit": 1,
+        "temp": 0.5975609756097561,
+        "atemp": 0.52,
+        "hum": 0.55,
+        "windspeed": 0.1791044776119403
+      }
+    }
+  },
+  "predict_batch": {
+    "status": 200,
+    "body": {
+      "predictions": [
+        {
+          "predicted_rentals": 464,
+          "raw_prediction": 463.95,
+          "unit": "rentals_per_hour",
+          "model_version": "v1.0.0",
+          "prediction_id": "2e9d18fc-0b6a-455d-8934-adb889678a02",
+          "normalized_inputs": {
+            "season": 2,
+            "mnth": 6,
+            "hr": 8,
+            "holiday": 0,
+            "weekday": 1,
+            "workingday": 1,
+            "weathersit": 1,
+            "temp": 0.55,
+            "atemp": 0.52,
+            "hum": 0.6,
+            "windspeed": 0.15
+          }
+        },
+        {
+          "predicted_rentals": 10,
+          "raw_prediction": 10.01,
+          "unit": "rentals_per_hour",
+          "model_version": "v1.0.0",
+          "prediction_id": "93ec68ab-cea5-4971-bf6d-8fdd54a49dfc",
+          "normalized_inputs": {
+            "season": 4,
+            "mnth": 12,
+            "hr": 3,
+            "holiday": 0,
+            "weekday": 0,
+            "workingday": 0,
+            "weathersit": 3,
+            "temp": 0.22,
+            "atemp": 0.2,
+            "hum": 0.85,
+            "windspeed": 0.3
+          }
+        }
+      ],
+      "count": 2,
+      "model_version": "v1.0.0",
+      "batch_id": "493efe86-f4fd-4fca-811e-ab2d1f9ee486"
+    }
+  },
+  "predict_invalid_leakage_422": {
+    "status": 422,
+    "body": {
+      "detail": [
+        {
+          "type": "extra_forbidden",
+          "loc": [
+            "body",
+            "casual"
+          ],
+          "msg": "Extra inputs are not permitted",
+          "input": 50
+        }
+      ]
+    }
+  },
+  "metrics": {
+    "status": 200,
+    "body": {
+      "total_requests": 108,
+      "successful_predictions": 106,
+      "failed_requests": 0,
+      "validation_errors": 2,
+      "error_rate": 0.018519,
+      "latency_ms": {
+        "mean": 27.553,
+        "median": 25.313,
+        "p95": 39.689
+      },
+      "prediction_distribution": {
+        "count": 106,
+        "min": 5.0,
+        "max": 602.0,
+        "mean": 333.943,
+        "median": 475.5
+      },
+      "drift_assessment": {
+        "status": "ALERT",
+        "sample_count": 106,
+        "min_samples_required": 30,
+        "drift_detected": true,
+        "features": {
+          "temp": {
+            "feature_type": "numerical",
+            "psi": 6.694898,
+            "status": "ALERT",
+            "warning_threshold": 0.1,
+            "alert_threshold": 0.25
+          },
+          "atemp": {
+            "feature_type": "numerical",
+            "psi": 7.223314,
+            "status": "ALERT",
+            "warning_threshold": 0.1,
+            "alert_threshold": 0.25
+          },
+          "hum": {
+            "feature_type": "numerical",
+            "psi": 5.90846,
+            "status": "ALERT",
+            "warning_threshold": 0.1,
+            "alert_threshold": 0.25
+          },
+          "windspeed": {
+            "feature_type": "numerical",
+            "psi": 8.12282,
+            "status": "ALERT",
+            "warning_threshold": 0.1,
+            "alert_threshold": 0.25
+          },
+          "hr": {
+            "feature_type": "numerical",
+            "psi": 7.870466,
+            "status": "ALERT",
+            "warning_threshold": 0.1,
+            "alert_threshold": 0.25
+          },
+          "season": {
+            "feature_type": "categorical",
+            "max_proportion_diff": 0.081885,
+            "status": "OK",
+            "alert_threshold": 0.15,
+            "reference_proportions": {
+              "1": 0.327168,
+              "2": 0.313276,
+              "3": 0.184135,
+              "4": 0.175421
+            },
+            "actual_proportions": {
+              "3": 0.254717,
+              "1": 0.245283,
+              "4": 0.245283,
+              "2": 0.254717
+            }
+          },
+          "weathersit": {
+            "feature_type": "categorical",
+            "max_proportion_diff": 0.156504,
+            "status": "ALERT",
+            "alert_threshold": 0.15,
+            "reference_proportions": {
+              "1": 0.652446,
+              "2": 0.258529,
+              "3": 0.088779,
+              "4": 0.000247
+            },
+            "actual_proportions": {
+              "1": 0.509434,
+              "2": 0.245283,
+              "3": 0.245283
+            }
+          },
+          "workingday": {
+            "feature_type": "categorical",
+            "max_proportion_diff": 0.060696,
+            "status": "OK",
+            "alert_threshold": 0.15,
+            "reference_proportions": {
+              "0": 0.315413,
+              "1": 0.684587
+            },
+            "actual_proportions": {
+              "1": 0.745283,
+              "0": 0.254717
+            }
+          },
+          "holiday": {
+            "feature_type": "categorical",
+            "max_proportion_diff": 0.027374,
+            "status": "OK",
+            "alert_threshold": 0.15,
+            "reference_proportions": {
+              "0": 0.972626,
+              "1": 0.027374
+            },
+            "actual_proportions": {
+              "0": 1.0
+            }
+          }
+        }
+      },
+      "live_error_metrics": {
+        "available": false,
+        "note": "Ground-truth rental labels are not available at inference time; live MAE/RMSE requires delayed actuals."
+      },
+      "storage_note": "In-memory and local JSONL metrics are ephemeral across stateless container restarts on free-tier hosting.",
+      "model_version": "v1.0.0",
+      "model_loaded": true
+    }
+  }
+}

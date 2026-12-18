@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: bikedemand-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: MODEL_PATH
+        value: "models/champion_model.joblib"
+      - key: METADATA_PATH
+        value: "models/metadata.json"
+      - key: MONITORING_CONFIG_PATH
+        value: "configs/monitoring.yaml"
