@@ -1,0 +1,35 @@
+{
+  "experiment_type": "simulated_offline_shadow_champion_challenger",
+  "disclaimer": "Offline replay shadow evaluation on chronological test.csv; not live production A/B traffic.",
+  "observation_count": 2608,
+  "champion": {
+    "model_version": "v1.0.0",
+    "model_type": "hist_gradient_boosting",
+    "metrics": {
+      "mae": 89.2900579532724,
+      "rmse": 126.6986715611527,
+      "r2": 0.6531383055568935,
+      "wape": 0.37869718197836205
+    }
+  },
+  "shadow_challenger": {
+    "model_type": "random_forest_shadow",
+    "hyperparameters": {
+      "n_estimators": 100,
+      "max_depth": 16,
+      "min_samples_leaf": 3
+    },
+    "metrics": {
+      "mae": 90.80946752166105,
+      "rmse": 130.01538760294534,
+      "r2": 0.6347403246498098,
+      "wape": 0.3851413050421063
+    }
+  },
+  "prediction_disagreement": {
+    "mean_abs_diff_rentals": 14.9562,
+    "median_abs_diff_rentals": 9.5448,
+    "p95_abs_diff_rentals": 46.8686,
+    "correlation": 0.986797
+  }
+}

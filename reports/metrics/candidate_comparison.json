@@ -1,0 +1,75 @@
+[
+  {
+    "model_name": "hist_gradient_boosting",
+    "cv_rmse": 85.3344754745412,
+    "train_mae": 21.31842237455654,
+    "train_rmse": 33.14340405428659,
+    "train_r2": 0.9528113265157512,
+    "train_wape": 0.13329540566114306,
+    "val_mae": 93.18459643102119,
+    "val_rmse": 125.52734621221086,
+    "val_r2": 0.6838001057110523,
+    "val_wape": 0.3316721321383965,
+    "training_time_s": 353.5004,
+    "artefact_size_bytes": 452306,
+    "best_params": {
+      "learning_rate": 0.1,
+      "max_iter": 300,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 20
+    }
+  },
+  {
+    "model_name": "random_forest",
+    "cv_rmse": 87.81916552299556,
+    "train_mae": 15.973995127198599,
+    "train_rmse": 26.010809436926184,
+    "train_r2": 0.9709362746392939,
+    "train_wape": 0.09987888048649998,
+    "val_mae": 92.68855593456111,
+    "val_rmse": 125.74402201975715,
+    "val_r2": 0.6827075629245714,
+    "val_wape": 0.32990657414502483,
+    "training_time_s": 76.0647,
+    "artefact_size_bytes": 16590668,
+    "best_params": {
+      "max_depth": 18,
+      "min_samples_leaf": 2,
+      "n_estimators": 150
+    }
+  },
+  {
+    "model_name": "ridge",
+    "cv_rmse": 128.13314481404126,
+    "train_mae": 78.19217889366703,
+    "train_rmse": 111.06467067211636,
+    "train_r2": 0.47009817811405685,
+    "train_wape": 0.48890382327725246,
+    "val_mae": 128.38510729648388,
+    "val_rmse": 190.68574969060074,
+    "val_r2": 0.2703383806328379,
+    "val_wape": 0.4569613852796182,
+    "training_time_s": 0.6534,
+    "artefact_size_bytes": 2418,
+    "best_params": {
+      "alpha": 10.0
+    }
+  },
+  {
+    "model_name": "dummy_median",
+    "cv_rmse": 175.81449796681164,
+    "train_mae": 115.63288121660501,
+    "train_rmse": 157.96880398766154,
+    "train_r2": -0.07197882415370027,
+    "train_wape": 0.7230052739704553,
+    "val_mae": 209.34535686876438,
+    "val_rmse": 275.7931226627276,
+    "val_r2": -0.5263421231581089,
+    "val_wape": 0.7451233736611643,
+    "training_time_s": 0.3339,
+    "artefact_size_bytes": 2110,
+    "best_params": {
+      "strategy": "median"
+    }
+  }
+]

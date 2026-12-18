@@ -1,0 +1,18 @@
+{
+  "winning_model": "hist_gradient_boosting",
+  "without_year": {
+    "mae": 93.18459643102119,
+    "rmse": 125.52734621221086,
+    "r2": 0.6838001057110523,
+    "wape": 0.3316721321383965
+  },
+  "with_year": {
+    "mae": 45.51510019673846,
+    "rmse": 68.67252142698521,
+    "r2": 0.9053651686338439,
+    "wape": 0.16200199287142591
+  },
+  "rmse_delta_with_year": -56.854824785225645,
+  "r2_delta_with_year": 0.22156506292279154,
+  "production_policy": "exclude_yr"
+}

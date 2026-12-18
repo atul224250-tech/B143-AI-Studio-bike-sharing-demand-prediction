@@ -1,0 +1,29 @@
+{
+  "model_version": "v1.0.0",
+  "model_type": "hist_gradient_boosting",
+  "estimator_class": "HistGradientBoostingRegressor",
+  "hyperparameters": {
+    "learning_rate": 0.1,
+    "max_iter": 300,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 20
+  },
+  "train": {
+    "mae": 21.31842237455654,
+    "rmse": 33.14340405428659,
+    "r2": 0.9528113265157512,
+    "wape": 0.13329540566114306
+  },
+  "validation": {
+    "mae": 93.18459643102119,
+    "rmse": 125.52734621221086,
+    "r2": 0.6838001057110523,
+    "wape": 0.3316721321383965
+  },
+  "test": {
+    "mae": 89.2900579532724,
+    "rmse": 126.6986715611527,
+    "r2": 0.6531383055568935,
+    "wape": 0.37869718197836205
+  }
+}

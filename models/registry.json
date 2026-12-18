@@ -1,0 +1,155 @@
+{
+  "active_version": "v1.0.0",
+  "updated_at_utc": "2026-12-18T12:11:08.684057+00:00",
+  "versions": [
+    {
+      "model_version": "v1.0.0",
+      "status": "champion",
+      "registered_at_utc": "2026-12-18T12:11:08.684057+00:00",
+      "model_type": "hist_gradient_boosting",
+      "estimator_class": "HistGradientBoostingRegressor",
+      "training_timestamp_utc": "2026-12-18T12:11:08.150170+00:00",
+      "dataset_sha256": "e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f",
+      "git_commit": null,
+      "artefact_size_bytes": 452306,
+      "archived_model_path": "C:\\Users\\user\\Downloads\\SST10658\\bike-sharing-demand-prediction\\models\\versions\\v1.0.0\\model.joblib",
+      "metrics": {
+        "train": {
+          "mae": 21.31842237455654,
+          "rmse": 33.14340405428659,
+          "r2": 0.9528113265157512,
+          "wape": 0.13329540566114306
+        },
+        "validation": {
+          "mae": 93.18459643102119,
+          "rmse": 125.52734621221086,
+          "r2": 0.6838001057110523,
+          "wape": 0.3316721321383965
+        },
+        "test": {
+          "mae": 89.2900579532724,
+          "rmse": 126.6986715611527,
+          "r2": 0.6531383055568935,
+          "wape": 0.37869718197836205
+        }
+      },
+      "metadata_snapshot": {
+        "model_version": "v1.0.0",
+        "model_type": "hist_gradient_boosting",
+        "estimator_class": "HistGradientBoostingRegressor",
+        "training_timestamp_utc": "2026-12-18T12:11:08.150170+00:00",
+        "random_seed": 42,
+        "python_version": "3.12.0",
+        "library_versions": {
+          "numpy": "2.5.5",
+          "pandas": "2.3.3",
+          "scikit-learn": "1.10.0",
+          "joblib": "1.6.0",
+          "fastapi": "0.168.3"
+        },
+        "dataset_sha256": "e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f",
+        "git_commit": null,
+        "feature_columns": [
+          "season",
+          "mnth",
+          "hr",
+          "holiday",
+          "weekday",
+          "workingday",
+          "weathersit",
+          "temp",
+          "atemp",
+          "hum",
+          "windspeed"
+        ],
+        "feature_schema": {
+          "feature_columns": [
+            "season",
+            "mnth",
+            "hr",
+            "holiday",
+            "weekday",
+            "workingday",
+            "weathersit",
+            "temp",
+            "atemp",
+            "hum",
+            "windspeed"
+          ],
+          "categorical_columns": [
+            "season",
+            "weathersit"
+          ],
+          "binary_columns": [
+            "holiday",
+            "workingday"
+          ],
+          "numerical_columns": [
+            "hr",
+            "mnth",
+            "weekday",
+            "temp",
+            "atemp",
+            "hum",
+            "windspeed"
+          ],
+          "target_column": "cnt",
+          "excluded_columns": [
+            "instant",
+            "dteday",
+            "yr"
+          ],
+          "leakage_columns": [
+            "casual",
+            "registered"
+          ]
+        },
+        "hyperparameters": {
+          "learning_rate": 0.1,
+          "max_iter": 300,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 20
+        },
+        "split_summary": {
+          "train": {
+            "row_count": 12165,
+            "date_min": "2011-01-01",
+            "date_max": "2012-05-27"
+          },
+          "validation": {
+            "row_count": 2606,
+            "date_min": "2012-05-27",
+            "date_max": "2012-09-12"
+          },
+          "test": {
+            "row_count": 2608,
+            "date_min": "2012-09-12",
+            "date_max": "2012-12-31"
+          }
+        },
+        "metrics": {
+          "train": {
+            "mae": 21.31842237455654,
+            "rmse": 33.14340405428659,
+            "r2": 0.9528113265157512,
+            "wape": 0.13329540566114306
+          },
+          "validation": {
+            "mae": 93.18459643102119,
+            "rmse": 125.52734621221086,
+            "r2": 0.6838001057110523,
+            "wape": 0.3316721321383965
+          },
+          "test": {
+            "mae": 89.2900579532724,
+            "rmse": 126.6986715611527,
+            "r2": 0.6531383055568935,
+            "wape": 0.37869718197836205
+          }
+        },
+        "artefact_size_bytes": 452306,
+        "archived_model_path": "C:\\Users\\user\\Downloads\\SST10658\\bike-sharing-demand-prediction\\models\\versions\\v1.0.0\\model.joblib"
+      }
+    }
+  ]
+}

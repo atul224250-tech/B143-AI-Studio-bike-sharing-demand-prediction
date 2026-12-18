@@ -1,0 +1,213 @@
+{
+  "experiment_type": "simulated_offline_drift_monitoring",
+  "disclaimer": "Simulated monitoring experiment using chronological test.csv observations and an intentionally shifted weather batch; not live production traffic.",
+  "sample_size": 200,
+  "thresholds": {
+    "psi_warning": 0.1,
+    "psi_alert": 0.25,
+    "cat_proportion_diff_alert": 0.15,
+    "min_samples_for_drift": 30
+  },
+  "natural_test_slice": {
+    "status": "ALERT",
+    "sample_count": 200,
+    "min_samples_required": 30,
+    "drift_detected": true,
+    "features": {
+      "temp": {
+        "feature_type": "numerical",
+        "psi": 5.076412,
+        "status": "ALERT",
+        "warning_threshold": 0.1,
+        "alert_threshold": 0.25
+      },
+      "atemp": {
+        "feature_type": "numerical",
+        "psi": 5.226615,
+        "status": "ALERT",
+        "warning_threshold": 0.1,
+        "alert_threshold": 0.25
+      },
+      "hum": {
+        "feature_type": "numerical",
+        "psi": 0.206869,
+        "status": "WARNING",
+        "warning_threshold": 0.1,
+        "alert_threshold": 0.25
+      },
+      "windspeed": {
+        "feature_type": "numerical",
+        "psi": 0.109759,
+        "status": "WARNING",
+        "warning_threshold": 0.1,
+        "alert_threshold": 0.25
+      },
+      "hr": {
+        "feature_type": "numerical",
+        "psi": 0.002752,
+        "status": "OK",
+        "warning_threshold": 0.1,
+        "alert_threshold": 0.25
+      },
+      "season": {
+        "feature_type": "categorical",
+        "max_proportion_diff": 0.815865,
+        "status": "ALERT",
+        "alert_threshold": 0.15,
+        "reference_proportions": {
+          "1": 0.327168,
+          "2": 0.313276,
+          "3": 0.184135,
+          "4": 0.175421
+        },
+        "actual_proportions": {
+          "3": 1.0
+        }
+      },
+      "weathersit": {
+        "feature_type": "categorical",
+        "max_proportion_diff": 0.057554,
+        "status": "OK",
+        "alert_threshold": 0.15,
+        "reference_proportions": {
+          "1": 0.652446,
+          "2": 0.258529,
+          "3": 0.088779,
+          "4": 0.000247
+        },
+        "actual_proportions": {
+          "1": 0.71,
+          "2": 0.225,
+          "3": 0.065
+        }
+      },
+      "workingday": {
+        "feature_type": "categorical",
+        "max_proportion_diff": 0.075413,
+        "status": "OK",
+        "alert_threshold": 0.15,
+        "reference_proportions": {
+          "0": 0.315413,
+          "1": 0.684587
+        },
+        "actual_proportions": {
+          "1": 0.76,
+          "0": 0.24
+        }
+      },
+      "holiday": {
+        "feature_type": "categorical",
+        "max_proportion_diff": 0.027374,
+        "status": "OK",
+        "alert_threshold": 0.15,
+        "reference_proportions": {
+          "0": 0.972626,
+          "1": 0.027374
+        },
+        "actual_proportions": {
+          "0": 1.0
+        }
+      }
+    }
+  },
+  "intentionally_shifted_slice": {
+    "status": "ALERT",
+    "sample_count": 200,
+    "min_samples_required": 30,
+    "drift_detected": true,
+    "features": {
+      "temp": {
+        "feature_type": "numerical",
+        "psi": 12.089472,
+        "status": "ALERT",
+        "warning_threshold": 0.1,
+        "alert_threshold": 0.25
+      },
+      "atemp": {
+        "feature_type": "numerical",
+        "psi": 12.040856,
+        "status": "ALERT",
+        "warning_threshold": 0.1,
+        "alert_threshold": 0.25
+      },
+      "hum": {
+        "feature_type": "numerical",
+        "psi": 5.226212,
+        "status": "ALERT",
+        "warning_threshold": 0.1,
+        "alert_threshold": 0.25
+      },
+      "windspeed": {
+        "feature_type": "numerical",
+        "psi": 0.109759,
+        "status": "WARNING",
+        "warning_threshold": 0.1,
+        "alert_threshold": 0.25
+      },
+      "hr": {
+        "feature_type": "numerical",
+        "psi": 0.002752,
+        "status": "OK",
+        "warning_threshold": 0.1,
+        "alert_threshold": 0.25
+      },
+      "season": {
+        "feature_type": "categorical",
+        "max_proportion_diff": 0.815865,
+        "status": "ALERT",
+        "alert_threshold": 0.15,
+        "reference_proportions": {
+          "1": 0.327168,
+          "2": 0.313276,
+          "3": 0.184135,
+          "4": 0.175421
+        },
+        "actual_proportions": {
+          "3": 1.0
+        }
+      },
+      "weathersit": {
+        "feature_type": "categorical",
+        "max_proportion_diff": 0.911221,
+        "status": "ALERT",
+        "alert_threshold": 0.15,
+        "reference_proportions": {
+          "1": 0.652446,
+          "2": 0.258529,
+          "3": 0.088779,
+          "4": 0.000247
+        },
+        "actual_proportions": {
+          "3": 1.0
+        }
+      },
+      "workingday": {
+        "feature_type": "categorical",
+        "max_proportion_diff": 0.075413,
+        "status": "OK",
+        "alert_threshold": 0.15,
+        "reference_proportions": {
+          "0": 0.315413,
+          "1": 0.684587
+        },
+        "actual_proportions": {
+          "1": 0.76,
+          "0": 0.24
+        }
+      },
+      "holiday": {
+        "feature_type": "categorical",
+        "max_proportion_diff": 0.027374,
+        "status": "OK",
+        "alert_threshold": 0.15,
+        "reference_proportions": {
+          "0": 0.972626,
+          "1": 0.027374
+        },
+        "actual_proportions": {
+          "0": 1.0
+        }
+      }
+    }
+  }
+}

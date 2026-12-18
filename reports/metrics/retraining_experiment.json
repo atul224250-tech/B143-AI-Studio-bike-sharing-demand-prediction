@@ -1,0 +1,62 @@
+{
+  "mode": "simulated_historical_data_experiment",
+  "experiment_label": "SIMULATED HISTORICAL-DATA EXPERIMENT (2011 vs 2011+early-2012)",
+  "disclaimer": "Simulated historical-data retraining experiment using 2011-2012 UCI partitions in an isolated temporary registry; production models/ and the held-out test set were left untouched.",
+  "timestamp_utc": "2026-12-18T12:20:11.048191+00:00",
+  "data_path": "data\\raw\\hour.csv",
+  "dataset_sha256": "e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f",
+  "dataset_row_count": 17379,
+  "fixed_comparison_slice": {
+    "name": "validation_chronological_slice",
+    "row_count": 2606,
+    "date_min": "2012-05-27",
+    "date_max": "2012-09-12",
+    "held_out_test_untouched": true
+  },
+  "scenarios": {
+    "baseline_2011_incumbent": {
+      "model_version": "v1.0.0",
+      "model_type": "hist_gradient_boosting",
+      "train_rows": 8645,
+      "train_date_range": "2011-01-01..2011-12-31",
+      "comparison_metrics": {
+        "mae": 94.6637243675059,
+        "rmse": 126.86374687540508,
+        "r2": 0.677031554291539,
+        "wape": 0.33693679534657495
+      }
+    },
+    "expanding_window_retrain_promotion_path": {
+      "model_version": "v1.0.1",
+      "model_type": "hist_gradient_boosting",
+      "train_rows": 12165,
+      "train_date_range": "2011-01-01..2012-05-27",
+      "comparison_metrics": {
+        "mae": 93.18459643102119,
+        "rmse": 125.52734621221086,
+        "r2": 0.6838001057110523,
+        "wape": 0.3316721321383965
+      },
+      "promoted": true,
+      "gate_reason": "Promoted: candidate RMSE (125.5273) improves over incumbent (126.8637) by 1.3364 (>= 0.0000) with R2=0.6838."
+    },
+    "degraded_candidate_rejection_path": {
+      "model_version": "v1.0.2",
+      "model_type": "dummy_median_degraded_candidate",
+      "comparison_metrics": {
+        "mae": 209.34535686876438,
+        "rmse": 275.7931226627276,
+        "r2": -0.5263421231581089,
+        "wape": 0.7451233736611643
+      },
+      "promoted": false,
+      "gate_reason": "Rejected: candidate R2 (-0.5263) is below minimum threshold (0.6000).",
+      "active_version_preserved": "v1.0.1"
+    },
+    "rollback_verification": {
+      "target_version": "v1.0.0",
+      "active_version_after_rollback": "v1.0.0",
+      "restored_metadata_version": "v1.0.0"
+    }
+  }
+}
