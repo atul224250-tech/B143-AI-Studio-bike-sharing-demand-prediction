@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BikeDemand AI — Hourly Bike-Sharing Demand Forecast &amp; MLOps Monitor</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5.5" cy="17.5" r="3.5"></circle>
+            <circle cx="18.5" cy="17.5" r="3.5"></circle>
+            <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">BikeDemand AI</h1>
+          <p class="brand-subtitle">Hourly Bike-Sharing Demand Forecast &amp; MLOps Monitor</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div
+          id="health-badge"
+          class="status-badge status-loading"
+          role="status"
+          aria-live="polite"
+        >
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="health-status-text">Checking API…</span>
+        </div>
+        <a class="docs-link" href="/docs" target="_blank" rel="noopener noreferrer">
+          Swagger API Docs
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-layout">
+    <!-- Top Workspace: Prediction Form + Live Forecast Result -->
+    <section class="workspace-grid" aria-label="Demand Prediction Workspace">
+      <!-- Prediction Input Form -->
+      <article class="card form-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Forecast Parameters</h2>
+            <p class="card-subtitle">
+              Configure calendar context and metric weather observations (converted automatically to UCI normalized scale).
+            </p>
+          </div>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="Quick scenario presets">
+          <span class="preset-label">Quick Presets:</span>
+          <button type="button" class="btn-preset" data-preset="morning-rush">
+            Morning Rush (Weekday)
+          </button>
+          <button type="button" class="btn-preset" data-preset="weekend-afternoon">
+            Sunny Weekend Afternoon
+          </button>
+          <button type="button" class="btn-preset" data-preset="rainy-winter">
+            Rainy Winter Evening
+          </button>
+        </div>
+
+        <div
+          id="form-error-banner"
+          class="alert-banner"
+          role="alert"
+          aria-live="assertive"
+          hidden
+        ></div>
+
+        <form id="prediction-form" novalidate>
+          <!-- Calendar & Time Section -->
+          <fieldset class="form-fieldset">
+            <legend class="fieldset-legend">Date, Time &amp; Calendar Context</legend>
+            <div class="form-grid form-grid-3">
+              <div class="field-group">
+                <label for="date-helper">Date Helper <span class="optional-tag">(optional)</span></label>
+                <input
+                  id="date-helper"
+                  name="date_helper"
+                  type="date"
+                  aria-describedby="date-helper-desc"
+                >
+                <small id="date-helper-desc" class="field-hint">
+                  Auto-fills month, weekday, season &amp; working day; override any field below.
+                </small>
+              </div>
+
+              <div class="field-group">
+                <label for="hr">Hour of Day (0–23)</label>
+                <select id="hr" name="hr" required aria-describedby="hr-desc">
+                  <option value="0">00:00 (0)</option>
+                  <option value="1">01:00 (1)</option>
+                  <option value="2">02:00 (2)</option>
+                  <option value="3">03:00 (3)</option>
+                  <option value="4">04:00 (4)</option>
+                  <option value="5">05:00 (5)</option>
+                  <option value="6">06:00 (6)</option>
+                  <option value="7">07:00 (7)</option>
+                  <option value="8" selected>08:00 (8)</option>
+                  <option value="9">09:00 (9)</option>
+                  <option value="10">10:00 (10)</option>
+                  <option value="11">11:00 (11)</option>
+                  <option value="12">12:00 (12)</option>
+                  <option value="13">13:00 (13)</option>
+                  <option value="14">14:00 (14)</option>
+                  <option value="15">15:00 (15)</option>
+                  <option value="16">16:00 (16)</option>
+                  <option value="17">17:00 (17)</option>
+                  <option value="18">18:00 (18)</option>
+                  <option value="19">19:00 (19)</option>
+                  <option value="20">20:00 (20)</option>
+                  <option value="21">21:00 (21)</option>
+                  <option value="22">22:00 (22)</option>
+                  <option value="23">23:00 (23)</option>
+                </select>
+                <small id="hr-desc" class="field-hint">Target forecast hour (00:00–23:00).</small>
+              </div>
+
+              <div class="field-group">
+                <label for="season">Season</label>
+                <select id="season" name="season" required aria-describedby="season-desc">
+                  <option value="1">1 — Spring</option>
+                  <option value="2" selected>2 — Summer</option>
+                  <option value="3">3 — Fall</option>
+                  <option value="4">4 — Winter</option>
+                </select>
+                <small id="season-desc" class="field-hint">1: Spring, 2: Summer, 3: Fall, 4: Winter.</small>
+              </div>
+
+              <div class="field-group">
+                <label for="mnth">Month</label>
+                <select id="mnth" name="mnth" required aria-describedby="mnth-desc">
+                  <option value="1">1 — January</option>
+                  <option value="2">2 — February</option>
+                  <option value="3">3 — March</option>
+                  <option value="4">4 — April</option>
+                  <option value="5">5 — May</option>
+                  <option value="6" selected>6 — June</option>
+                  <option value="7">7 — July</option>
+                  <option value="8">8 — August</option>
+                  <option value="9">9 — September</option>
+                  <option value="10">10 — October</option>
+                  <option value="11">11 — November</option>
+                  <option value="12">12 — December</option>
+                </select>
+                <small id="mnth-desc" class="field-hint">Calendar month (1–12).</small>
+              </div>
+
+              <div class="field-group">
+                <label for="weekday">Day of Week</label>
+                <select id="weekday" name="weekday" required aria-describedby="weekday-desc">
+                  <option value="0">0 — Sunday</option>
+                  <option value="1">1 — Monday</option>
+                  <option value="2" selected>2 — Tuesday</option>
+                  <option value="3">3 — Wednesday</option>
+                  <option value="4">4 — Thursday</option>
+                  <option value="5">5 — Friday</option>
+                  <option value="6">6 — Saturday</option>
+                </select>
+                <small id="weekday-desc" class="field-hint">UCI index (0 = Sunday … 6 = Saturday).</small>
+              </div>
+
+              <div class="field-group">
+                <label for="workingday">Working Day</label>
+                <select id="workingday" name="workingday" required aria-describedby="workingday-desc">
+                  <option value="1" selected>1 — Working Day</option>
+                  <option value="0">0 — Weekend / Holiday</option>
+                </select>
+                <small id="workingday-desc" class="field-hint">1 if neither weekend nor public holiday.</small>
+              </div>
+
+              <div class="field-group">
+                <label for="holiday">Public Holiday</label>
+                <select id="holiday" name="holiday" required aria-describedby="holiday-desc">
+                  <option value="0" selected>0 — No Holiday</option>
+                  <option value="1">1 — Public Holiday</option>
+                </select>
+                <small id="holiday-desc" class="field-hint">Official US District of Columbia holiday.</small>
+              </div>
+
+              <div class="field-group field-span-2">
+                <label for="weathersit">Weather Condition</label>
+                <select id="weathersit" name="weathersit" required aria-describedby="weathersit-desc">
+                  <option value="1" selected>1: Clear / Few Clouds</option>
+                  <option value="2">2: Mist / Cloudy</option>
+                  <option value="3">3: Light Snow / Light Rain</option>
+                  <option value="4">4: Heavy Rain / Storm / Fog</option>
+                </select>
+                <small id="weathersit-desc" class="field-hint">
+                  Note: Category 4 has very few historical training observations (high uncertainty).
+                </small>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Metric Weather Inputs Section -->
+          <fieldset class="form-fieldset">
+            <legend class="fieldset-legend">Weather Measurements (Metric Units)</legend>
+            <div class="form-grid form-grid-2">
+              <div class="field-group">
+                <label for="temp">Temperature (°C)</label>
+                <input
+                  id="temp"
+                  name="temp"
+                  type="number"
+                  min="0"
+                  max="41"
+                  step="0.5"
+                  value="22.0"
+                  required
+                  aria-describedby="temp-desc"
+                >
+                <small id="temp-desc" class="field-hint">
+                  Range: 0.0–41.0 °C · UCI normalized (÷ 41): <strong id="norm-temp-preview" class="norm-pill">0.5366</strong>
+                </small>
+              </div>
+
+              <div class="field-group">
+                <label for="atemp">Feels-Like Temperature (°C)</label>
+                <input
+                  id="atemp"
+                  name="atemp"
+                  type="number"
+                  min="0"
+                  max="50"
+                  step="0.5"
+                  value="24.0"
+                  required
+                  aria-describedby="atemp-desc"
+                >
+                <small id="atemp-desc" class="field-hint">
+                  Range: 0.0–50.0 °C · UCI normalized (÷ 50): <strong id="norm-atemp-preview" class="norm-pill">0.4800</strong>
+                </small>
+              </div>
+
+              <div class="field-group">
+                <label for="hum">Relative Humidity (%)</label>
+                <input
+                  id="hum"
+                  name="hum"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="55"
+                  required
+                  aria-describedby="hum-desc"
+                >
+                <small id="hum-desc" class="field-hint">
+                  Range: 0.0–100.0 % · UCI normalized (÷ 100): <strong id="norm-hum-preview" class="norm-pill">0.5500</strong>
+                </small>
+              </div>
+
+              <div class="field-group">
+                <label for="windspeed">Wind Speed (km/h)</label>
+                <input
+                  id="windspeed"
+                  name="windspeed"
+                  type="number"
+                  min="0"
+                  max="67"
+                  step="0.5"
+                  value="12.0"
+                  required
+                  aria-describedby="windspeed-desc"
+                >
+                <small id="windspeed-desc" class="field-hint">
+                  Range: 0.0–67.0 km/h · UCI normalized (÷ 67): <strong id="norm-windspeed-preview" class="norm-pill">0.1791</strong>
+                </small>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button
+              id="predict-btn"
+              type="submit"
+              class="btn-primary"
+              aria-busy="false"
+            >
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span id="predict-btn-label">Predict Demand</span>
+            </button>
+          </div>
+        </form>
+      </article>
+
+      <!-- Predicted Hourly Rental Demand Result Card -->
+      <aside class="card result-card" aria-label="Prediction Result">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Predicted Hourly Rental Demand</h2>
+            <p class="card-subtitle">Live inference response from <code>POST /predict</code></p>
+          </div>
+        </div>
+
+        <div id="result-placeholder" class="result-placeholder">
+          <div class="placeholder-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18"></path>
+              <path d="m19 9-5 5-4-4-3 3"></path>
+            </svg>
+          </div>
+          <p class="placeholder-title">Submit parameters to compute demand forecast</p>
+          <p class="placeholder-text">
+            Predictions are computed dynamically by the active champion ML pipeline—no synthetic or cached estimates are shown beforehand.
+          </p>
+        </div>
+
+        <div id="result-output" class="result-output" hidden aria-live="polite">
+          <div class="kpi-hero">
+            <span class="kpi-label">Forecasted Demand</span>
+            <div class="kpi-value-row">
+              <span id="res-predicted-rentals" class="kpi-number">—</span>
+              <span class="kpi-unit">bikes / hour</span>
+            </div>
+            <p class="kpi-raw">
+              Raw continuous model output: <strong id="res-raw-prediction">—</strong>
+            </p>
+          </div>
+
+          <dl class="meta-list">
+            <div class="meta-item">
+              <dt>Model Version</dt>
+              <dd id="res-model-version">—</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Prediction ID</dt>
+              <dd><code id="res-prediction-id" class="mono-code">—</code></dd>
+            </div>
+          </dl>
+
+          <div class="normalized-box">
+            <h3 class="sub-heading">Normalized Feature Vector Sent to Model</h3>
+            <div id="res-normalized-grid" class="normalized-grid"></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Model Information & Evaluation Metrics + Live Operations -->
+    <section class="card metrics-section" aria-labelledby="model-info-heading">
+      <div class="card-header card-header-split">
+        <div>
+          <h2 id="model-info-heading" class="card-title">Model Information &amp; Actual Evaluation Metrics</h2>
+          <p class="card-subtitle">
+            Live champion provenance (<code>GET /model-info</code>) and operational telemetry (<code>GET /metrics</code>)
+          </p>
+        </div>
+        <button id="refresh-telemetry-btn" type="button" class="btn-secondary">
+          Refresh Telemetry
+        </button>
+      </div>
+
+      <div id="telemetry-error-banner" class="alert-banner" role="alert" hidden></div>
+
+      <div class="provenance-grid">
+        <div class="stat-tile">
+          <span class="stat-label">Model Type</span>
+          <span id="info-model-type" class="stat-value">Loading…</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Model Version</span>
+          <span id="info-model-version" class="stat-value">Loading…</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Training Timestamp (UTC)</span>
+          <span id="info-training-ts" class="stat-value stat-value-sm">Loading…</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Dataset SHA-256</span>
+          <div class="sha-row">
+            <code id="info-dataset-sha" class="mono-code" title="">Loading…</code>
+            <button
+              id="copy-sha-btn"
+              type="button"
+              class="btn-copy"
+              title="Copy full dataset SHA-256"
+              aria-label="Copy full dataset SHA-256"
+              disabled
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="eval-ops-grid">
+        <!-- Validation & Test Evaluation Table -->
+        <div class="subpanel">
+          <h3 class="sub-heading">Offline Evaluation Summary</h3>
+          <div class="table-wrap">
+            <table class="metrics-table">
+              <thead>
+                <tr>
+                  <th scope="col">Split</th>
+                  <th scope="col">MAE</th>
+                  <th scope="col">RMSE</th>
+                  <th scope="col">R²</th>
+                  <th scope="col">WAPE</th>
+                </tr>
+              </thead>
+              <tbody id="eval-metrics-tbody">
+                <tr>
+                  <td>Validation</td>
+                  <td id="val-mae">—</td>
+                  <td id="val-rmse">—</td>
+                  <td id="val-r2">—</td>
+                  <td id="val-wape">—</td>
+                </tr>
+                <tr>
+                  <td>Held-out Test</td>
+                  <td id="test-mae">—</td>
+                  <td id="test-rmse">—</td>
+                  <td id="test-r2">—</td>
+                  <td id="test-wape">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Live Operational Telemetry -->
+        <div class="subpanel">
+          <h3 class="sub-heading">Live Operational &amp; Drift Telemetry</h3>
+          <div class="ops-grid">
+            <div class="ops-item">
+              <span class="ops-label">Total Requests</span>
+              <span id="ops-total-requests" class="ops-value">—</span>
+            </div>
+            <div class="ops-item">
+              <span class="ops-label">Successful Predictions</span>
+              <span id="ops-success-preds" class="ops-value">—</span>
+            </div>
+            <div class="ops-item">
+              <span class="ops-label">Error Rate</span>
+              <span id="ops-error-rate" class="ops-value">—</span>
+            </div>
+            <div class="ops-item">
+              <span class="ops-label">Latency (Mean / p95)</span>
+              <span id="ops-latency" class="ops-value">—</span>
+            </div>
+            <div class="ops-item">
+              <span class="ops-label">Drift Status</span>
+              <span id="ops-drift-status" class="ops-value">—</span>
+            </div>
+            <div class="ops-item">
+              <span class="ops-label">Recent Pred Mean</span>
+              <span id="ops-pred-mean" class="ops-value">—</span>
+            </div>
+          </div>
+          <p id="ops-storage-note" class="ops-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Historical Demand & Evaluation Visualisations -->
+    <section class="card charts-section" aria-labelledby="charts-heading">
+      <div class="card-header">
+        <div>
+          <h2 id="charts-heading" class="card-title">Selected Historical Demand &amp; Evaluation Visualisations</h2>
+          <p class="card-subtitle">
+            Diagnostic EDA and held-out test evaluation figures generated from UCI Capital Bikeshare data (<code>/figures/</code>).
+          </p>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <figure class="chart-card">
+          <div class="chart-media">
+            <img
+              src="/figures/02_hourly_demand.png"
+              alt="Average and distribution of hourly bike rentals across hours 0 to 23"
+              loading="lazy"
+              data-fallback-title="Hourly Demand Profile (02_hourly_demand.png)"
+            >
+          </div>
+          <figcaption class="chart-caption">
+            <strong>Hourly Demand Profile:</strong> Commuter bimodal peaks around 08:00 and 17:00–18:00 drive the strongest temporal signal.
+          </figcaption>
+        </figure>
+
+        <figure class="chart-card">
+          <div class="chart-media">
+            <img
+              src="/figures/06_workingday_comparison.png"
+              alt="Comparison of hourly bike rental demand between working days and weekends or holidays"
+              loading="lazy"
+              data-fallback-title="Working Day vs. Weekend Profile (06_workingday_comparison.png)"
+            >
+          </div>
+          <figcaption class="chart-caption">
+            <strong>Working Day vs. Weekend:</strong> Sharp weekday rush hours contrast with a single midday leisure curve on weekends and holidays.
+          </figcaption>
+        </figure>
+
+        <figure class="chart-card">
+          <div class="chart-media">
+            <img
+              src="/figures/05_weather_demand.png"
+              alt="Hourly bike rental demand distribution across weather categories 1 to 4"
+              loading="lazy"
+              data-fallback-title="Weather Impact on Demand (05_weather_demand.png)"
+            >
+          </div>
+          <figcaption class="chart-caption">
+            <strong>Weather Impact:</strong> Demand declines steadily from clear conditions (1) to precipitation (3), while category 4 is extremely sparse.
+          </figcaption>
+        </figure>
+
+        <figure class="chart-card">
+          <div class="chart-media">
+            <img
+              src="/figures/10_actual_vs_predicted.png"
+              alt="Scatter plot of actual versus predicted hourly bike rentals on the held-out test split"
+              loading="lazy"
+              data-fallback-title="Actual vs. Predicted Evaluation (10_actual_vs_predicted.png)"
+            >
+          </div>
+          <figcaption class="chart-caption">
+            <strong>Actual vs. Predicted (Test Set):</strong> Champion model alignment against the ideal diagonal across low-to-peak demand regimes.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Model Limitations & Responsible AI Notice -->
+    <section class="card notice-section" aria-labelledby="limitations-heading">
+      <div class="notice-header">
+        <span class="notice-badge" aria-hidden="true">Responsible AI Notice</span>
+        <h2 id="limitations-heading" class="card-title">Model Limitations &amp; Responsible Use</h2>
+      </div>
+      <ul class="limitations-list">
+        <li>
+          <strong>Aggregate Historical Demand Only:</strong> Predictions represent
+          <strong>aggregate historical-pattern-based hourly demand</strong> trained on 2011–2012 Washington D.C.
+          Capital Bikeshare data—<strong>NOT real-time dock/bike availability</strong> or live production telemetry.
+        </li>
+        <li>
+          <strong>Temporal &amp; Geographic Drift Scope:</strong> Seasonal, geographical, and multi-year post-2012
+          demand shifts (e.g. e-bikes, city expansion, post-pandemic commuting) are not captured without retraining
+          on local contemporary data.
+        </li>
+        <li>
+          <strong>Extreme Weather Uncertainty:</strong> Extreme weather (<code>weathersit = 4</code>) has only
+          3 historical observations in <code>hour.csv</code>, increasing uncertainty under severe storms.
+        </li>
+      </ul>
+      <p id="model-limitations-api" class="limitations-api-note" hidden></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>BikeDemand AI · Historical UCI Capital Bikeshare MLOps Platform</span>
+      <span>Built for reproducible ML serving &amp; observability</span>
+    </div>
+  </footer>
+</body>
+</html>
