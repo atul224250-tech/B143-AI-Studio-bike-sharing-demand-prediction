@@ -1,0 +1,25 @@
+monitoring:
+  reference_stats_path: "models/reference_stats.json"
+  log_dir: "logs"
+  prediction_log_file: "logs/predictions.jsonl"
+  max_recent_predictions: 1000
+  drift:
+    numerical_features:
+      - "temp"
+      - "atemp"
+      - "hum"
+      - "windspeed"
+      - "hr"
+    categorical_features:
+      - "season"
+      - "weathersit"
+      - "workingday"
+      - "holiday"
+    psi_bins: 10
+    psi_warning_threshold: 0.10
+    psi_alert_threshold: 0.25
+    cat_proportion_diff_alert: 0.15
+    min_samples_for_drift: 30
+  latency:
+    p95_warning_ms: 150.0
+    error_rate_warning: 0.05
