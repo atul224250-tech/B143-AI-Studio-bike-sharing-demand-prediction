@@ -1,0 +1,20 @@
+{
+  "timestamp_utc": "2026-12-18T12:55:31.330940+00:00",
+  "target_url": "https://bikedemand-ai-hzsy.onrender.com/predict",
+  "total_requests": 30,
+  "concurrency": 3,
+  "successful_requests": 30,
+  "error_count": 0,
+  "success_rate": 1.0,
+  "error_rate": 0.0,
+  "total_elapsed_seconds": 5.9693,
+  "throughput_rps": 5.026,
+  "latency_ms": {
+    "min": 302.968,
+    "mean": 584.788,
+    "median": 411.7,
+    "p95": 1145.696,
+    "max": 1225.148
+  },
+  "sample_errors": []
+}

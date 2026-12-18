@@ -2,7 +2,9 @@
 
 **System:** BikeDemand AI (`bike-sharing-demand-prediction`)  
 **Active Champion:** `HistGradientBoostingRegressor v1.0.0` (`models/champion_model.joblib`, `452,306` bytes)  
-**Review Scope:** Complete 9-stage MLOps lifecycle verification across code, tests, local API/UI runtime, and pending external deployment targets
+**Live Cloud Deployment:** <https://bikedemand-ai-hzsy.onrender.com> (Render Blueprint `exs-dciinhflot8c73atu2h0`, commit `e3d3933`)  
+**Repositories:** [GitHub (`main`)](https://github.com/atul224250-tech/B143-AI-Studio-bike-sharing-demand-prediction) · [GitLab (`main`, Project ID `90476401`)](https://gitlab.com/gisma-group6760851/B143-AI-Studio-bike-sharing-demand-prediction)  
+**Review Scope:** Complete 9-stage MLOps lifecycle verification across code, tests, local API/UI runtime, live Render cloud deployment, and GitHub/GitLab repository sync
 
 ---
 
@@ -70,14 +72,41 @@ BikeDemand AI delivers a modular, configuration-driven demand forecasting system
 
 ---
 
-## 4. Deployment & External Service Status
+## 4. Live Cloud Verification & External Service Status
+
+### 4.1 Verified Render Cloud Deployment (`https://bikedemand-ai-hzsy.onrender.com`)
+
+1. **Deployment & Container Runtime:**
+   - Render Blueprint ID `exs-dciinhflot8c73atu2h0` (Oregon region, Docker runtime, Free plan) deployed from GitHub `main` at commit `e3d3933` in `1m 27s`.
+   - Render built `Dockerfile` (`python:3.12-slim`, non-root `appuser`, `pip install -r requirements.txt`) in Linux container infrastructure and started Uvicorn on `0.0.0.0:10000` with startup log `"Model predictor loaded successfully."` (`v1.0.0`) and `GET /health` `200 OK`.
+2. **Cloud Smoke Checks (`scripts/smoke_test.py --base-url https://bikedemand-ai-hzsy.onrender.com` — 7/7 Passed):**
+   - `GET /health` -> `200` (`healthy`, `v1.0.0`)
+   - `GET /model-info` -> `200`
+   - `GET /` -> `200` (`24,369` bytes)
+   - `POST /predict` -> `200` (`602`)
+   - `POST /predict/batch` -> `200` (`[602, 15]`)
+   - `GET /metrics` -> `200`
+   - Invalid `POST /predict` -> `422` (`extra_forbidden`)
+   - Full captured cloud API responses saved in [`reports/evidence/cloud_api_evidence.json`](evidence/cloud_api_evidence.json) (observing `total_requests: 38`, `successful_predictions: 36`, `validation_errors: 2`, server-side `latency_ms`: `mean = 107.206`, `median = 79.562`, `p95 = 205.685`).
+3. **Cloud Modest Load Test (`scripts/load_test.py --requests 30 --concurrency 3` -> [`reports/metrics/load_test_cloud.json`](metrics/load_test_cloud.json)):**
+   - Target: `https://bikedemand-ai-hzsy.onrender.com/predict`, `30` requests at `concurrency = 3`
+   - Reliability: **`30 / 30` successful (`100.00%`, `0.00%` error rate, `sample_errors = []`)**
+   - Throughput: **`5.03 req/s`** (`5.026` req/s, `total_elapsed_seconds = 5.9693 s`)
+   - Client-side end-to-end HTTP latency: `min = 302.97 ms` (`302.968`), `mean = 584.79 ms` (`584.788`), `median = 411.70 ms` (`411.700`), `p95 = 1145.70 ms` (`1145.696`), `max = 1225.15 ms` (`1225.148`).
+   - *Local vs. Cloud Comparison:* Explicitly distinct from the local loopback benchmark (`100/100`, `31.261 req/s`, client `p95 = 223.115 ms`), as cloud requests traverse public HTTPS/TLS and Render Free Tier shared CPU.
+4. **Cloud Browser Verification (Playwright on `/` and `/docs`):**
+   - [`reports/evidence/cloud_dashboard_prediction.png`](evidence/cloud_dashboard_prediction.png): Confirmed live `Healthy · v1.0.0` badge and `Sunny Weekend Afternoon` preset returning **`439 bikes / hour`** (`raw_prediction: 439.08`).
+   - [`reports/evidence/cloud_swagger_docs.png`](evidence/cloud_swagger_docs.png): Confirmed live `/docs` OpenAPI 3.1 Swagger UI served from `https://bikedemand-ai-hzsy.onrender.com/docs`.
+
+### 4.2 Environment & External Service Summary
 
 | Environment / Target | Current Status | Details & Evidence Basis |
 | :--- | :--- | :--- |
-| **Local Python Virtual Environment (`.venv`)** | **VERIFIED** | Training pipeline, 13 figures, 85/85 pytest, ruff 0 errors, smoke checks, 100-req load test, and Playwright UI/Swagger checks all executed locally. |
-| **Local Docker Build & Container Run** | **NOT EXECUTED (Docker Not Installed)** | Per [`reports/deployment.md`](deployment.md), `docker --version` failed with `CommandNotFoundException` on this Windows host; `Dockerfile` and `.dockerignore` are statically validated only. |
-| **GitLab Repository, Registry & CI/CD Pipeline** | **PENDING USER ACTION** | `.gitlab-ci.yml` is implemented (`6` stages), and `models/metadata.json` shows `git_commit: null`. Pushing to GitLab and setting `$RENDER_DEPLOY_HOOK_URL` and `$DEPLOYED_BASE_URL` remain pending user setup. |
-| **Render Public Cloud Deployment & Cloud Smoke Test** | **PENDING USER ACTION** | `render.yaml` is implemented (`bikedemand-ai`, `plan: free`), but live cloud deployment and public HTTPS `smoke_test.py` execution have not yet occurred. |
+| **Local Python Virtual Environment (`.venv`)** | **VERIFIED** | Training pipeline, 13 figures, 85/85 pytest, ruff 0 errors, smoke checks, 100-req local load test, and local Playwright UI/Swagger checks executed. |
+| **Docker Build & Linux Container Runtime** | **BUILT & RUN ON RENDER (Not Installed Locally)** | `docker --version` failed (`CommandNotFoundException`) on Windows; **however**, `Dockerfile` (`python:3.12-slim`, non-root `appuser`, `pip install -r requirements.txt`, `uvicorn` on `0.0.0.0:10000`) was built and executed in Linux container infrastructure by Render (`GET /health` `200 OK`). |
+| **GitHub Repository (`main`)** | **SYNCED & DEPLOYED** | <https://github.com/atul224250-tech/B143-AI-Studio-bike-sharing-demand-prediction> (`main` at commit `e3d3933` linked to Render Blueprint `exs-dciinhflot8c73atu2h0`). |
+| **GitLab Repository & SaaS CI/CD Pipeline** | **REPO SYNCED; SAAS CI BLOCKED BY VERIFICATION** | <https://gitlab.com/gisma-group6760851/B143-AI-Studio-bike-sharing-demand-prediction> (Project ID `90476401`, `main` synced). `.gitlab-ci.yml` validated locally, while triggering GitLab.com SaaS shared runners via API returned `Identity verification is required in order to run CI jobs` — **not executed on GitLab SaaS**. |
+| **Render Public Cloud Deployment & Cloud Verification** | **VERIFIED** | Live at <https://bikedemand-ai-hzsy.onrender.com>; `7/7` cloud smoke checks, `30/30` cloud modest load test (`load_test_cloud.json`), and Playwright UI/Swagger evidence (`cloud_dashboard_prediction.png`, `cloud_swagger_docs.png`, `cloud_api_evidence.json`). |
 
 ---
 
@@ -90,10 +119,10 @@ BikeDemand AI delivers a modular, configuration-driven demand forecasting system
 | **Stage 3** | Data Acquisition, Validation, EDA & Leakage Prevention | [`scripts/download_data.py`](../scripts/download_data.py), [`src/data_loader.py`](../src/data_loader.py), [`notebooks/exploratory_data_analysis.ipynb`](../notebooks/exploratory_data_analysis.ipynb), [`reports/evidence/data_quality_report.json`](evidence/data_quality_report.json), [`reports/figures/`](figures/) (`01`–`09`) | **Verified** (`test_data.py` + `17,379` row validation) |
 | **Stage 4** | Feature Engineering, Preprocessing & Training-Serving Parity | [`src/features.py`](../src/features.py), [`src/preprocessing.py`](../src/preprocessing.py), [`src/predict.py`](../src/predict.py), `models/reference_stats.json` | **Verified** (`test_features.py`, `test_preprocessing.py`, `test_prediction.py`) |
 | **Stage 5** | Candidate Model Training, Tuning, Selection & `yr` Ablation | [`src/train.py`](../src/train.py), [`src/evaluate.py`](../src/evaluate.py), [`scripts/run_pipeline.py`](../scripts/run_pipeline.py), `models/champion_model.joblib`, [`reports/experiment_results.md`](experiment_results.md), [`reports/figures/`](figures/) (`10`–`13`) | **Verified** (`candidate_comparison.csv`, `year_ablation.json`, `final_test_metrics.json`, `error_analysis.json`) |
-| **Stage 6** | FastAPI Inference Service, Schemas & Web Dashboard | [`app/main.py`](../app/main.py), [`app/schemas.py`](../app/schemas.py), [`app/static/`](../app/static/) (`index.html`, `script.js`, `styles.css`), [`scripts/smoke_test.py`](../scripts/smoke_test.py), [`scripts/load_test.py`](../scripts/load_test.py) | **Verified Locally** (`test_api.py`, `api_evidence.json`, `load_test_local.json`, Playwright screenshots) |
-| **Stage 7** | Containerization, GitLab CI/CD & Cloud Blueprint | [`Dockerfile`](../Dockerfile), [`.dockerignore`](../.dockerignore), [`.gitlab-ci.yml`](../.gitlab-ci.yml), [`render.yaml`](../render.yaml), [`reports/deployment.md`](deployment.md) | **Partially Verified** (configs authored & `ruff`/`pytest` local pass; Docker/GitLab/Render execution **Pending User Action**) |
+| **Stage 6** | FastAPI Inference Service, Schemas & Web Dashboard | [`app/main.py`](../app/main.py), [`app/schemas.py`](../app/schemas.py), [`app/static/`](../app/static/) (`index.html`, `script.js`, `styles.css`), [`scripts/smoke_test.py`](../scripts/smoke_test.py), [`scripts/load_test.py`](../scripts/load_test.py) | **Verified Locally & In Cloud** (`test_api.py`, `api_evidence.json`, `load_test_local.json`, `cloud_api_evidence.json`, `load_test_cloud.json`, local & cloud Playwright screenshots) |
+| **Stage 7** | Containerization, GitLab CI/CD & Cloud Blueprint | [`Dockerfile`](../Dockerfile), [`.dockerignore`](../.dockerignore), [`.gitlab-ci.yml`](../.gitlab-ci.yml), [`render.yaml`](../render.yaml), [`reports/deployment.md`](deployment.md) | **Verified on Render & Repositories Synced (GitLab SaaS CI Blocked)** (`Dockerfile` built & executed on Render `exs-dciinhflot8c73atu2h0`, live `7/7` cloud smoke checks passed, GitHub `main` `e3d3933` & GitLab `90476401` `main` synced; GitLab SaaS runners blocked by `Identity verification is required in order to run CI jobs`) |
 | **Stage 8** | Monitoring, Drift Detection, Gated Retraining & Governance | [`src/monitoring.py`](../src/monitoring.py), [`src/model_registry.py`](../src/model_registry.py), [`scripts/retrain.py`](../scripts/retrain.py), [`scripts/run_monitoring_experiment.py`](../scripts/run_monitoring_experiment.py), [`reports/monitoring.md`](monitoring.md), [`reports/responsible_ai.md`](responsible_ai.md), [`reports/limitations.md`](limitations.md) | **Verified Offline/Locally** (`test_monitoring.py`, `test_model.py`, simulated drift/retraining/shadow JSONs) |
-| **Stage 9** | End-to-End Operational Review & Evidence Manifest | [`reports/operational_review.md`](operational_review.md), [`reports/evidence_manifest.md`](evidence_manifest.md), [`reports/evidence/`](evidence/) | **Verified** (all local evidence inventoried; external gaps explicitly flagged) |
+| **Stage 9** | End-to-End Operational Review & Evidence Manifest | [`reports/operational_review.md`](operational_review.md), [`reports/evidence_manifest.md`](evidence_manifest.md), [`reports/evidence/`](evidence/) | **Verified** (all local & live cloud evidence inventoried; GitLab SaaS runner identity verification block explicitly documented) |
 
 ---
 
@@ -101,10 +130,11 @@ BikeDemand AI delivers a modular, configuration-driven demand forecasting system
 
 ### 6.1 Observed Issues & Known Defects
 
-1. **Unrecorded `git_commit: null` in `models/metadata.json`:** Because the workspace had no initialized Git history when `scripts/run_pipeline.py` ran, `git_commit` was logged as `null`, weakening commit-level provenance until pushed to GitLab.
+1. **Unrecorded `git_commit: null` in `models/metadata.json`:** Because the workspace had no initialized Git history when `scripts/run_pipeline.py` generated `v1.0.0`, `git_commit` was logged as `null` in the serialized metadata file (the repository is now committed and deployed from GitHub `main` commit `e3d3933` and synced to GitLab `main`).
 2. **Low Unit-Test Coverage on `src/train.py` (`0%`) and `src/evaluate.py` (`20%`):** Although both modules executed end-to-end during `scripts/run_pipeline.py` and `compute_regression_metrics` / `compute_error_analysis` are tested via `tests/test_model.py`, the `GridSearchCV` orchestration and matplotlib figure builders lack direct unit tests (`pytest` total coverage `66%`).
-3. **Client-Side Local Load-Test `p95` (`223.115 ms`) vs. `150.0 ms` Warning Threshold:** While FastAPI's internal handler latency remained well within target (`p95 = 39.689 ms`), Windows localhost HTTP client connection overhead under `concurrency=5` pushed client-observed `p95` to `223.115 ms`.
+3. **Client-Side Load-Test `p95` (`223.115 ms` Local / `1145.70 ms` Cloud) vs. `150.0 ms` Warning Threshold:** FastAPI's internal handler latency remained low locally (`p95 = 39.689 ms`), while Windows localhost concurrency pushed local client `p95` to `223.115 ms`, and public HTTPS + Render Free Tier shared-CPU transit pushed cloud client `p95` to `1145.70 ms` (`server-side /metrics p95 = 205.685 ms` in `cloud_api_evidence.json`).
 4. **Systematic Under-Prediction Bias (`mean_bias < 0`) on Late-2012 Test Data:** Excluding `yr` leaves test predictions biased downward by `-184.73` rentals/hr at `08:00` and `-206.37` rentals/hr at `17:00` due to the `+63.2%` 2011→2012 ridership expansion.
+5. **GitLab.com SaaS Shared Runner Account Gate:** Triggering `.gitlab-ci.yml` on GitLab.com SaaS shared runners via API returned `Identity verification is required in order to run CI jobs`, leaving GitLab SaaS CI execution blocked until account verification is completed (or a self-hosted runner is attached).
 
 ### 6.2 Operational Risks & Limitations
 
@@ -118,7 +148,7 @@ BikeDemand AI delivers a modular, configuration-driven demand forecasting system
 
 | Priority | Improvement | Rationale & Target Components |
 | :--- | :--- | :--- |
-| **P0 (Immediate)** | Execute external CI/CD & cloud verification | Initialize Git, push to GitLab, run `docker:24-dind` build & Render deployment, and execute `scripts/smoke_test.py --base-url $DEPLOYED_BASE_URL`. |
+| **P0 (Immediate)** | Unblock GitLab CI/CD shared runners | Complete GitLab.com account identity verification (or attach a self-hosted runner) on Project `90476401`, configure `$RENDER_DEPLOY_HOOK_URL` and `$DEPLOYED_BASE_URL`, and run the 6-stage `.gitlab-ci.yml` pipeline end-to-end. |
 | **P1 (High)** | Externalize telemetry & delayed actuals ingestion | Persist `logs/predictions.jsonl` to an external log/DB sink (e.g., Postgres/S3) and schedule hourly reconciliation jobs calling `evaluate_ground_truth_performance`. |
 | **P1 (High)** | Add rolling recent-window retraining on contemporary data | Capture post-deployment counts and run `scripts/retrain.py` with recency weighting to eliminate the 2011→2012 negative baseline bias. |
 | **P2 (Medium)** | Add unit tests for `src/train.py` & `src/evaluate.py` plotting | Raise `pytest --cov` total statement coverage from `66%` to `>= 85%` using small synthetic fixtures. |

@@ -1,6 +1,8 @@
 # Deployment, Packaging & CI/CD Guide
 
 **System:** BikeDemand AI (`bike-sharing-demand-prediction`)  
+**Live Render URL:** <https://bikedemand-ai-hzsy.onrender.com> (Blueprint ID `exs-dciinhflot8c73atu2h0`)  
+**Repositories:** [GitHub (`main`)](https://github.com/atul224250-tech/B143-AI-Studio-bike-sharing-demand-prediction) · [GitLab (`main`, ID `90476401`)](https://gitlab.com/gisma-group6760851/B143-AI-Studio-bike-sharing-demand-prediction)  
 **Configuration Files:** [`Dockerfile`](../Dockerfile), [`.dockerignore`](../.dockerignore), [`render.yaml`](../render.yaml), [`.gitlab-ci.yml`](../.gitlab-ci.yml), [`scripts/smoke_test.py`](../scripts/smoke_test.py), [`scripts/load_test.py`](../scripts/load_test.py)
 
 ---
@@ -67,7 +69,7 @@ docker exec bikedemand-ai id -u
 python scripts/smoke_test.py --base-url http://127.0.0.1:8000
 ```
 
-> **Environment Note (Local Docker Availability):** `docker --version` was checked in this Windows workspace and **Docker is not installed** (`CommandNotFoundException`). Accordingly, `Dockerfile` and `.dockerignore` were inspected statically, and no local `docker build` or `docker run` execution was performed in this environment.
+> **Environment Note (Local vs. Cloud Docker Build Status):** `docker --version` was checked in this local Windows workspace and **Docker Engine is not installed locally** (`CommandNotFoundException`), so no local `docker build` or `docker run` was executed on Windows. However, the production `Dockerfile` (`python:3.12-slim`, non-root `appuser`, `pip install -r requirements.txt`, `uvicorn` on `0.0.0.0:10000`, `GET /health` `200 OK`) **was built and executed in Linux container infrastructure by Render** during live deployment (Blueprint `exs-dciinhflot8c73atu2h0`, commit `e3d3933`).
 
 ---
 
@@ -92,14 +94,22 @@ Configure the following variables in GitLab (**Settings → CI/CD → Variables*
 - `$DEPLOYED_BASE_URL` (**Protected**): Public HTTPS base URL of the deployed Render service (e.g., `https://<service>.onrender.com`) targeted by `smoke_test`.
 - Built-in registry credentials (`$CI_REGISTRY_USER`, `$CI_REGISTRY_PASSWORD`, `$CI_REGISTRY`, `$CI_REGISTRY_IMAGE`) are provided automatically by GitLab Container Registry.
 
+### Repository Sync & GitLab SaaS Runner Status
+
+- **GitHub Repository:** <https://github.com/atul224250-tech/B143-AI-Studio-bike-sharing-demand-prediction> (source of live Render deployment at `main` commit `e3d3933`)
+- **GitLab Repository:** <https://gitlab.com/gisma-group6760851/B143-AI-Studio-bike-sharing-demand-prediction> (Project ID `90476401`, branch `main` synced)
+- **GitLab CI/CD Runner Execution:** `.gitlab-ci.yml` was validated locally, while triggering GitLab.com SaaS shared runners via API returned `Identity verification is required in order to run CI jobs`. Accordingly, GitLab CI/CD jobs were **not** executed on GitLab SaaS shared runners and remain transparently documented as blocked by GitLab account identity verification.
+
 ---
 
-## 4. Render Blueprint Deployment (`render.yaml`)
+## 4. Render Blueprint Deployment (`render.yaml`) & Live Cloud Service
 
 `render.yaml` declares a Render Blueprint web service:
-- **Service name / runtime:** `bikedemand-ai`, `type: web`, `runtime: docker`, `dockerfilePath: ./Dockerfile`
+- **Service name / Blueprint ID:** `bikedemand-ai` / `exs-dciinhflot8c73atu2h0`
+- **Public URL:** <https://bikedemand-ai-hzsy.onrender.com>
+- **Region, runtime & source:** Oregon region, `type: web`, `runtime: docker`, `dockerfilePath: ./Dockerfile`, deployed from GitHub `main` at commit `e3d3933` (deploy duration `1m 27s`)
 - **Plan & resources:** `plan: free` — Render Free Tier web services run with **512 MB RAM** and shared CPU (0.1 CPU) and **spin down after inactivity**, causing cold-start latency on the first request after idle periods.
-- **Health check & auto-deploy:** `healthCheckPath: /health`, `autoDeploy: true`
+- **Startup, health check & auto-deploy:** `healthCheckPath: /health`, `autoDeploy: true`, Uvicorn serving on `0.0.0.0:10000`, startup log `"Model predictor loaded successfully."` (`v1.0.0`), `GET /health` `200 OK`
 - **Environment variables:**
   - `PORT=10000` (overrides the `Dockerfile` default `8000`)
   - `MODEL_PATH=models/champion_model.joblib`
@@ -109,11 +119,14 @@ Configure the following variables in GitLab (**Settings → CI/CD → Variables*
 
 ---
 
-## 5. Verification Status: Local vs. Pending Cloud Verification
+## 5. Verification Status: Local, Docker/CI & Live Cloud
 
-| Verification Layer | Status in Current Environment | Notes |
+| Verification Layer | Current Status | Observed Results & Notes |
 | :--- | :--- | :--- |
-| **Static Config & Script Inspection** | Inspected | `Dockerfile`, `.dockerignore`, `render.yaml`, `.gitlab-ci.yml`, `scripts/smoke_test.py`, and `scripts/load_test.py` reviewed directly. |
-| **Local Python / API / Training Verification** | Environment-ready (`.venv` present; see pipeline & test reports) | Note that `models/champion_model.joblib` and `models/metadata.json` must be generated by `scripts/run_pipeline.py` prior to running the API or building the Docker image. |
-| **Local Docker Build & Container Run** | **Not Executed (Docker Not Installed)** | `docker --version` failed (`CommandNotFoundException`); must be executed in an environment with Docker Engine or via GitLab `docker:24-dind`. |
-| **Cloud Deployment (Render) & Live `smoke_test.py`** | **Pending Cloud Deployment** | Requires pushing to GitLab default branch with `$RENDER_DEPLOY_HOOK_URL` and `$DEPLOYED_BASE_URL` configured, or importing `render.yaml` into Render. |
+| **Static Config & Script Inspection** | **VERIFIED** | `Dockerfile`, `.dockerignore`, `render.yaml`, `.gitlab-ci.yml`, `scripts/smoke_test.py`, and `scripts/load_test.py` validated locally. |
+| **Local Python / API / Training / Load Test** | **VERIFIED** | `85/85` `pytest`, `ruff` 0 errors, `7/7` local smoke checks, and local load test (`100/100`, `31.261 req/s`, client `p95 = 223.115 ms` in `reports/metrics/load_test_local.json`). |
+| **Docker Image Build & Container Execution** | **BUILT & RUN ON RENDER (Not Run Locally)** | Local Windows host lacks Docker Engine (`CommandNotFoundException`), **but** Render built `Dockerfile` (`python:3.12-slim`, non-root `appuser`, `pip install -r requirements.txt`) and ran Uvicorn on `0.0.0.0:10000` (`"Model predictor loaded successfully."` `v1.0.0`, `GET /health` `200 OK`). |
+| **GitHub & GitLab Repository Sync** | **VERIFIED (GitLab SaaS CI Blocked)** | GitHub (`main` `e3d3933`) and GitLab (Project ID `90476401`, `main` synced) are live. Triggering GitLab.com SaaS shared runners via API returned `Identity verification is required in order to run CI jobs`; CI jobs were **not** executed on GitLab SaaS. |
+| **Render Public Cloud Deployment & Smoke Test** | **EXECUTED & VERIFIED** | <https://bikedemand-ai-hzsy.onrender.com> (`exs-dciinhflot8c73atu2h0`, Oregon, Free plan, `1m 27s` deploy): `python scripts/smoke_test.py --base-url https://bikedemand-ai-hzsy.onrender.com` passed **`7/7` checks** (`GET /health` `200`, `GET /model-info` `200`, `GET /` `200` `24,369` bytes, `POST /predict` `200` `602`, `POST /predict/batch` `200` `[602, 15]`, `GET /metrics` `200`, invalid `POST /predict` `422`). |
+| **Cloud Modest Load Test (`load_test_cloud.json`)** | **EXECUTED & VERIFIED** | `python scripts/load_test.py --base-url https://bikedemand-ai-hzsy.onrender.com --requests 30 --concurrency 3`: **`30/30` successful** (`100.00%`, `0.00%` error rate), `5.03 req/s` (`5.026 req/s`), client latency `min=302.97 ms`, `mean=584.79 ms`, `median=411.70 ms`, `p95=1145.70 ms`, `max=1225.15 ms`. |
+| **Cloud Browser Verification (Playwright)** | **EXECUTED & VERIFIED** | Verified `/` (`Healthy · v1.0.0`, `Sunny Weekend Afternoon` -> `439 bikes / hour` / `439.08`) and `/docs` on `https://bikedemand-ai-hzsy.onrender.com`; saved [`reports/evidence/cloud_dashboard_prediction.png`](evidence/cloud_dashboard_prediction.png), [`reports/evidence/cloud_swagger_docs.png`](evidence/cloud_swagger_docs.png), and [`reports/evidence/cloud_api_evidence.json`](evidence/cloud_api_evidence.json). |

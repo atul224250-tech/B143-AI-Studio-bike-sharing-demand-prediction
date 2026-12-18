@@ -44,6 +44,10 @@
 
 It pairs a leakage-free, configuration-driven scikit-learn training and evaluation pipeline with a production-ready FastAPI inference service, a static operational dashboard (`BikeDemand AI`), Population Stability Index (PSI) and categorical shift monitoring, semantic-versioned model registry and gated retraining workflows, Docker containerization, GitLab CI/CD automation, and Render Blueprint deployment definitions.
 
+- **Live Cloud Deployment (Render):** <https://bikedemand-ai-hzsy.onrender.com> (Dashboard `/`, API Docs `/docs`, Health `/health`)
+- **GitHub Repository:** <https://github.com/atul224250-tech/B143-AI-Studio-bike-sharing-demand-prediction>
+- **GitLab Repository:** <https://gitlab.com/gisma-group6760851/B143-AI-Studio-bike-sharing-demand-prediction> (Project ID `90476401`)
+
 ---
 
 ## 2. Business Problem
@@ -242,7 +246,9 @@ bike-sharing-demand-prediction/
 
 1. **Clone the repository and enter the project directory:**
    ```bash
-   git clone <your-gitlab-or-git-repo-url>
+   git clone https://github.com/atul224250-tech/B143-AI-Studio-bike-sharing-demand-prediction.git
+   # Or from GitLab:
+   # git clone https://gitlab.com/gisma-group6760851/B143-AI-Studio-bike-sharing-demand-prediction.git
    cd bike-sharing-demand-prediction
    ```
 2. **Verify Python `3.12+` is installed:**
@@ -386,6 +392,13 @@ Executed via `python scripts/load_test.py --base-url http://127.0.0.1:8000 --req
 - **Success / Errors:** `100 / 100` (`100.0%` success rate, `0` errors)
 - **Throughput:** `31.261` requests/sec (`3.1989` s total)
 - **Latency (ms):** min `109.551`, mean `154.991`, median `146.746`, p95 `223.115`, max `340.220`
+
+### Cloud Modest Load Test (`reports/metrics/load_test_cloud.json`)
+
+Executed against the live Render deployment via `python scripts/load_test.py --base-url https://bikedemand-ai-hzsy.onrender.com --requests 30 --concurrency 3`:
+- **Success / Errors:** `30 / 30` (`100.00%` success rate, `0.00%` error rate)
+- **Throughput:** `5.03` requests/sec (`5.026` req/s, `5.9693` s total)
+- **Client HTTP Latency (ms):** min `302.97` (`302.968`), mean `584.79` (`584.788`), median `411.70` (`411.700`), p95 `1145.70` (`1145.696`), max `1225.15` (`1225.148`) — reflects public HTTPS TLS and Render Free Tier shared-CPU transit overhead rather than local loopback performance.
 
 ---
 
@@ -792,7 +805,7 @@ curl -s http://127.0.0.1:8000/health
 python scripts/smoke_test.py --base-url http://127.0.0.1:8000
 ```
 
-> **Note:** `Dockerfile` and `.dockerignore` are inspected and ready to build once Docker Engine is available (Docker was not installed in the local Windows build environment, and `Dockerfile` is also built in GitLab CI via `docker:24-dind`).
+> **Note:** Docker Engine is not installed locally in the Windows build environment; however, the `Dockerfile` (`python:3.12-slim`, non-root `appuser`, `pip install -r requirements.txt`, `uvicorn` on `0.0.0.0:10000`, `GET /health` `200 OK`) was built and executed in Linux container infrastructure by Render.
 
 ---
 
@@ -815,18 +828,30 @@ Configure under **GitLab → Settings → CI/CD → Variables**:
 - `$RENDER_DEPLOY_HOOK_URL` — **Protected** and **Masked** (Render deploy hook webhook URL).
 - `$DEPLOYED_BASE_URL` — **Protected** (deployed Render HTTPS URL used by `smoke_test.py`).
 
+### GitLab Sync & Runner Execution Status
+
+- **GitLab Repository:** <https://gitlab.com/gisma-group6760851/B143-AI-Studio-bike-sharing-demand-prediction> (Project ID `90476401`, branch `main` synced)
+- **GitHub Repository:** <https://github.com/atul224250-tech/B143-AI-Studio-bike-sharing-demand-prediction>
+- **CI/CD Status:** `.gitlab-ci.yml` was validated locally, while triggering GitLab.com SaaS shared runners via API returned `Identity verification is required in order to run CI jobs`. Accordingly, the GitLab CI/CD pipeline has **not** been executed on GitLab SaaS shared runners and remains blocked by GitLab account identity verification.
+
 ---
 
 ## 21. Render Deployment Procedure
 
 `render.yaml` defines a Render Blueprint Docker web service (`bikedemand-ai`, `plan: free`, `autoDeploy: true`, `healthCheckPath: /health`):
 
-1. Push this repository (including `Dockerfile`, `render.yaml`, and trained `models/` artefacts) to your GitLab repository.
-2. In the **Render Dashboard**, select **New → Blueprint** (or **New → Web Service**), connect your GitLab repository, and let Render parse `render.yaml`.
+1. Push this repository (including `Dockerfile`, `render.yaml`, and trained `models/` artefacts) to GitHub / GitLab.
+2. In the **Render Dashboard**, select **New → Blueprint** (or **New → Web Service**), connect the repository, and let Render parse `render.yaml`.
 3. Confirm the configured environment variables (`PORT=10000`, `MODEL_PATH=models/champion_model.joblib`, `METADATA_PATH=models/metadata.json`, `MONITORING_CONFIG_PATH=configs/monitoring.yaml`) and health check path (`/health`).
-4. *(Optional)* Copy the Render **Deploy Hook URL** into GitLab CI/CD variable `$RENDER_DEPLOY_HOOK_URL` and the assigned `https://<service>.onrender.com` URL into `$DEPLOYED_BASE_URL` so GitLab CI/CD automatically deploys and runs `scripts/smoke_test.py` after every passing default-branch pipeline.
+4. *(Optional)* Copy the Render **Deploy Hook URL** into GitLab CI/CD variable `$RENDER_DEPLOY_HOOK_URL` and the assigned `https://<service>.onrender.com` URL into `$DEPLOYED_BASE_URL` so GitLab CI/CD can trigger deploys and run `scripts/smoke_test.py` after passing pipelines.
 
-> **Deployment Status:** Configuration (`render.yaml`, `Dockerfile`, `.gitlab-ci.yml`) is complete and verified statically; the live public Render URL is **pending cloud deployment** once connected to Render/GitLab.
+### Verified Live Render Cloud Deployment
+
+- **Public URL:** <https://bikedemand-ai-hzsy.onrender.com>
+- **Render Blueprint ID:** `exs-dciinhflot8c73atu2h0` (Oregon region, Docker runtime, Free plan, deployed from GitHub `main` at commit `e3d3933`, deploy duration `1m 27s`, Uvicorn on `0.0.0.0:10000`, `"Model predictor loaded successfully."` `v1.0.0`, `GET /health` `200 OK`)
+- **Cloud Smoke Test (`python scripts/smoke_test.py --base-url https://bikedemand-ai-hzsy.onrender.com`):** **`7/7` checks passed** (`GET /health` `200`, `GET /model-info` `200`, `GET /` `200` `24,369` bytes, `POST /predict` `200` `602`, `POST /predict/batch` `200` `[602, 15]`, `GET /metrics` `200`, invalid `POST /predict` `422`).
+- **Cloud Modest Load Test (`reports/metrics/load_test_cloud.json`, `--requests 30 --concurrency 3`):** **`30/30` successful** (`100.00%`, `0.00%` error rate), throughput `5.03 req/s` (`5.026 req/s`), client HTTP latency `min=302.97 ms`, `mean=584.79 ms`, `median=411.70 ms`, `p95=1145.70 ms`, `max=1225.15 ms`.
+- **Cloud Browser Verification (Playwright on `/` and `/docs`):** Confirmed `Healthy · v1.0.0` badge, `Sunny Weekend Afternoon` preset returning `439 bikes / hour` (`439.08`), screenshots saved to `reports/evidence/cloud_dashboard_prediction.png` and `reports/evidence/cloud_swagger_docs.png`, and live API responses saved to `reports/evidence/cloud_api_evidence.json`.
 
 ---
 
